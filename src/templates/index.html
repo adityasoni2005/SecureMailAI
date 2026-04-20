@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SecureMailAI — Email Intelligence Platform</title>
+    <meta name="description" content="AI-powered email classification with explainable SHAP analysis, prompt injection detection, and LLaMA-powered insights." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+    <!-- ── Animated background ────────────────────────────────── -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--1"></div>
+    <div class="bg-glow bg-glow--2"></div>
+    <div class="bg-glow bg-glow--3"></div>
+
+    <!-- ── Header ─────────────────────────────────────────────── -->
+    <header class="header" id="header">
+        <div class="header__brand">
+            <div class="header__logo">
+                <svg viewBox="0 0 40 40" fill="none">
+                    <rect x="2" y="2" width="36" height="36" rx="8" stroke="url(#logo-gradient)" stroke-width="2.5"/>
+                    <path d="M12 15L20 21L28 15" stroke="url(#logo-gradient)" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M12 15V26H28V15" stroke="url(#logo-gradient)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="30" cy="12" r="4" fill="#00e5a0"/>
+                    <path d="M28.5 12L29.5 13L31.5 11" stroke="#0a0f1c" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <defs>
+                        <linearGradient id="logo-gradient" x1="0" y1="0" x2="40" y2="40">
+                            <stop offset="0%" stop-color="#06b6d4"/>
+                            <stop offset="100%" stop-color="#8b5cf6"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <div>
+                <h1 class="header__title">SecureMailAI</h1>
+                <p class="header__subtitle">Email Intelligence Platform</p>
+            </div>
+        </div>
+        <div class="header__status" id="systemStatus">
+            <span class="status-dot status-dot--loading"></span>
+            <span class="status-text">Connecting…</span>
+        </div>
+    </header>
+
+    <!-- ── Tab Navigation ─────────────────────────────────────── -->
+    <nav class="tabs" id="tabs">
+        <button class="tab tab--active" data-tab="classify" id="tab-classify">
+            <span class="tab__icon">📧</span>
+            <span class="tab__label">Classify</span>
+        </button>
+        <button class="tab" data-tab="chat" id="tab-chat">
+            <span class="tab__icon">🤖</span>
+            <span class="tab__label">AI Chat</span>
+        </button>
+        <button class="tab" data-tab="dashboard" id="tab-dashboard">
+            <span class="tab__icon">📊</span>
+            <span class="tab__label">Dashboard</span>
+        </button>
+        <div class="tab__indicator" id="tabIndicator"></div>
+    </nav>
+
+    <!-- ── Main Content ───────────────────────────────────────── -->
+    <main class="main">
+
+        <!-- ─── CLASSIFY TAB ───────────────────────────────────── -->
+        <section class="panel panel--active" id="panel-classify">
+            <div class="classify-grid">
+                <!-- Input Card -->
+                <div class="card card--input">
+                    <div class="card__header">
+                        <h2 class="card__title">
+                            <span class="card__icon">🔍</span>
+                            Analyze Email
+                        </h2>
+                        <span class="card__badge">TF-IDF + Naive Bayes</span>
+                    </div>
+                    <div class="card__body">
+                        <div class="textarea-wrapper">
+                            <textarea
+                                id="emailInput"
+                                class="textarea"
+                                placeholder="Paste your email content here for AI-powered analysis…"
+                                rows="8"
+                            ></textarea>
+                            <div class="textarea-footer">
+                                <span class="char-count" id="charCount">0 characters</span>
+                                <button class="btn btn--ghost btn--sm" id="clearBtn" title="Clear">✕ Clear</button>
+                            </div>
+                        </div>
+                        <div class="sample-emails">
+                            <span class="sample-label">Try a sample:</span>
+                            <button class="btn btn--outline btn--sm" data-sample="spam" id="sampleSpam">🚨 Spam</button>
+                            <button class="btn btn--outline btn--sm" data-sample="ham" id="sampleHam">✅ Ham</button>
+                            <button class="btn btn--outline btn--sm" data-sample="cred" id="sampleCred">🔐 Credential</button>
+                        </div>
+                        <button class="btn btn--primary btn--lg btn--full" id="classifyBtn">
+                            <span class="btn__text">Analyze Email</span>
+                            <span class="btn__loader" hidden>
+                                <span class="spinner"></span>
+                                Analyzing…
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Card -->
+                <div class="card card--result" id="resultCard" hidden>
+                    <div class="card__header">
+                        <h2 class="card__title">
+                            <span class="card__icon">📋</span>
+                            Analysis Result
+                        </h2>
+                    </div>
+                    <div class="card__body">
+                        <!-- Verdict -->
+                        <div class="verdict" id="verdict">
+                            <div class="verdict__icon" id="verdictIcon"></div>
+                            <div class="verdict__info">
+                                <span class="verdict__label" id="verdictLabel"></span>
+                                <span class="verdict__confidence" id="verdictConfidence"></span>
+                            </div>
+                        </div>
+
+                        <!-- Probability Bars -->
+                        <div class="prob-bars">
+                            <div class="prob-bar">
+                                <div class="prob-bar__label">
+                                    <span>Ham (Safe)</span>
+                                    <span class="prob-bar__value" id="hamProb">0%</span>
+                                </div>
+                                <div class="prob-bar__track">
+                                    <div class="prob-bar__fill prob-bar__fill--ham" id="hamBar" style="width:0%"></div>
+                                </div>
+                            </div>
+                            <div class="prob-bar">
+                                <div class="prob-bar__label">
+                                    <span>Spam (Threat)</span>
+                                    <span class="prob-bar__value" id="spamProb">0%</span>
+                                </div>
+                                <div class="prob-bar__track">
+                                    <div class="prob-bar__fill prob-bar__fill--spam" id="spamBar" style="width:0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Credential Warning -->
+                        <div class="cred-warning" id="credWarning" hidden>
+                            <div class="cred-warning__icon">⚠️</div>
+                            <div class="cred-warning__body">
+                                <strong>Credential Risk Detected</strong>
+                                <ul class="cred-warning__list" id="credList"></ul>
+                            </div>
+                        </div>
+
+                        <!-- Human-Readable Explanation -->
+                        <div class="human-explanation" id="humanExplanation" hidden>
+                            <div class="human-explanation__icon">💡</div>
+                            <div class="human-explanation__body">
+                                <strong>What does this mean?</strong>
+                                <p class="human-explanation__text" id="humanExplanationText"></p>
+                            </div>
+                        </div>
+
+                        <!-- SHAP Explanation -->
+                        <div class="shap-section">
+                            <h3 class="shap-section__title">
+                                <span>🧠</span>
+                                SHAP Explanation
+                                <span class="shap-section__badge">Explainable AI</span>
+                            </h3>
+                            <p class="shap-section__desc">Word-level contributions to the classification decision</p>
+                            <div class="shap-bars" id="shapBars"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── CHAT TAB ───────────────────────────────────────── -->
+        <section class="panel" id="panel-chat">
+            <div class="chat-layout">
+                <div class="card card--chat">
+                    <div class="card__header">
+                        <h2 class="card__title">
+                            <span class="card__icon">🤖</span>
+                            AI Security Analyst
+                        </h2>
+                        <span class="card__badge" id="llmBadge">LLaMA 3.2</span>
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-msg chat-msg--system">
+                            <div class="chat-msg__avatar">🛡️</div>
+                            <div class="chat-msg__body">
+                                <p>Hello! I'm <strong>SecureMailAI</strong>, your AI email security analyst.</p>
+                                <p>I can analyze emails, explain classifications, and answer questions about email security. All your inputs are screened for prompt-injection attacks before reaching the AI model.</p>
+                                <p class="chat-msg__hint">💡 Tip: Classify an email first, then ask me about it!</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <div class="chat-guard" id="chatGuard" hidden>
+                            <span class="chat-guard__icon">🛡️</span>
+                            <span class="chat-guard__text">Prompt injection guard active</span>
+                        </div>
+                        <div class="chat-input-row">
+                            <textarea
+                                id="chatInput"
+                                class="chat-textarea"
+                                placeholder="Ask about an email or email security…"
+                                rows="1"
+                            ></textarea>
+                            <button class="btn btn--primary btn--icon" id="chatSendBtn" title="Send">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── DASHBOARD TAB ──────────────────────────────────── -->
+        <section class="panel" id="panel-dashboard">
+            <div class="dashboard-grid">
+                <!-- Stat Cards -->
+                <div class="card card--stat" id="statTotal">
+                    <div class="stat__icon stat__icon--total">📧</div>
+                    <div class="stat__value" id="statTotalValue">0</div>
+                    <div class="stat__label">Total Analyzed</div>
+                </div>
+                <div class="card card--stat" id="statSpam">
+                    <div class="stat__icon stat__icon--spam">🚨</div>
+                    <div class="stat__value" id="statSpamValue">0</div>
+                    <div class="stat__label">Spam Detected</div>
+                </div>
+                <div class="card card--stat" id="statHam">
+                    <div class="stat__icon stat__icon--ham">✅</div>
+                    <div class="stat__value" id="statHamValue">0</div>
+                    <div class="stat__label">Ham (Safe)</div>
+                </div>
+                <div class="card card--stat" id="statInjections">
+                    <div class="stat__icon stat__icon--inject">🛡️</div>
+                    <div class="stat__value" id="statInjectionsValue">0</div>
+                    <div class="stat__label">Injections Blocked</div>
+                </div>
+
+                <!-- System Info -->
+                <div class="card card--wide">
+                    <div class="card__header">
+                        <h2 class="card__title"><span class="card__icon">⚙️</span> System Info</h2>
+                    </div>
+                    <div class="card__body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-item__label">Classifier Model</span>
+                                <span class="info-item__value">ComplementNB (TF-IDF)</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-item__label">Injection Guard</span>
+                                <span class="info-item__value">Logistic Regression (TF-IDF)</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-item__label">Explainability</span>
+                                <span class="info-item__value">SHAP (Shapley Values)</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-item__label">LLM Backend</span>
+                                <span class="info-item__value" id="infoLlm">Checking…</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Classifications -->
+                <div class="card card--wide">
+                    <div class="card__header">
+                        <h2 class="card__title"><span class="card__icon">📜</span> Recent Classifications</h2>
+                        <button class="btn btn--ghost btn--sm" id="clearHistoryBtn">Clear</button>
+                    </div>
+                    <div class="card__body">
+                        <div class="history-list" id="historyList">
+                            <div class="history-empty">No classifications yet. Analyze an email to get started.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# ── App-only requirements (production) ──────────────────────────
+flask
+flask-cors
+scikit-learn
+numpy
+pandas
+requests
+python-dotenv
+gunicorn

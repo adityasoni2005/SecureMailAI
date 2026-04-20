@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+notebooks/*.ipynb
+data/raw/
+data/processed/
+data/ps-2 surprise element/
+outputs/
+*.zip
+.env

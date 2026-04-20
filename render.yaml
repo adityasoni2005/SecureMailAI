@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: securemailai
+    runtime: python
+    buildCommand: chmod +x build.sh && ./build.sh
+    startCommand: cd src && gunicorn --bind 0.0.0.0:$PORT --workers 1 --timeout 120 wsgi:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: OLLAMA_BASE_URL
+        value: "http://localhost:11434"
+      - key: OLLAMA_MODEL
+        value: "llama3.2"
